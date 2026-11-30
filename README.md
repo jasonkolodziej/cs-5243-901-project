@@ -25,7 +25,7 @@ only overall signing speed (letters per second).
 
 ## Project status
 
-_Last updated 2026-11-18. Ratings closed 2026-11-17 (all 3 raters complete); final deadline **2026-12-02**._
+_Last updated 2026-11-30. Ratings closed 2026-11-17 (all 3 raters complete); final deadline **2026-12-02**._
 
 ### Done
 
@@ -43,24 +43,33 @@ _Last updated 2026-11-18. Ratings closed 2026-11-17 (all 3 raters complete); fin
 - [x] Scorer trained (`train`) and corpus scored (`score --from-features`); notebook and webpage updated
 - [x] Analysis notebook + pre-registered analysis plan
 - [x] GitHub Pages webpage live and auto-deployed from `main`
+- [x] Final presentation deck ([`ASL-Final-Presentation.pptx`](ASL-Final-Presentation.pptx)): 15 main + 2 appendix
+      slides with the 3-rater results, per-rater hypothesis test, fairness table and speaker notes
+- [x] Fairness analysis written up (notebook §6, deck slide 11): no tracking gap across skin tone or lighting
 
 ### Remaining
 
-| # | Task | Owner | Needs | Due |
-|---|---|---|---|---|
-| ~~1~~ | ✅ Open PR `feat/pilot-modelling` → `chore/rating-sheet` (merged to `main` via #2) | Jason | — | 11-17 |
-| ~~2~~ | ✅ Instructor ratings (`instructor_a`, `instructor_b`, ~10 min each via `asl-fluency rate`) | maya, divine | — | **11-17, 11:59 PM** |
-| 3 | Hand-label letter boundaries on the 50 rated clips (`label-boundaries`) | team | — | 11-20 |
-| 4 | Draft paper: intro, related work, methods, dataset, boundary sensitivity, pilot | team | — | 11-24 |
-| ~~5~~ | ✅ `agreement` (ICC = 0.20 < 0.6) then `evaluate` once; per-rater results reported | Jason | 2 | 11-18 |
-| ~~6~~ | ~~Fallback if #2 misses the cutoff~~ — not needed, all ratings arrived | Jason | — | 11-18 |
-| ~~7~~ | ✅ `train` + `score --from-features`; re-run the notebook; fill result tables | Jason | 5 or 6 | 11-19 |
-| 8 | Fairness write-up (stratified metrics, tracker-quality gap, ITA caveats) | team | 7 | 11-27 |
-| 9 | Optional: rater calibration (shared 1/3/5 anchor clips) + rating batch 2 — low ICC is the binding constraint | team | 5 | 11-27 |
-| 10 | Final revisions, figures, limitations; submit | team | 7, 8 | **12-02** |
-| ~~11~~ | ✅ Enable GitHub Pages; slide link added to `site:` in `configs/default.yaml` | Jason | — | 11-18 |
-| 12 | Record the live presentation; upload / link on Canvas; set `site.video_url` in `configs/default.yaml` and the video link above | team | — | **12-02** |
-| 13 | Peer & self evaluation (each student, individually) | everyone | — | **12-02** |
+What is left is delivery, not analysis. The final submission
+([`PROJECT_OVERVIEW.md`](PROJECT_OVERVIEW.md) §4–5) is a live presentation, this repository, the
+project webpage, and the individual evaluations; there is no written-paper deliverable.
+
+| # | Task | Owner | Due |
+|---|---|---|---|
+| 1 | Rehearse the 8–10 min talk against the deck (≈ 35–40 s per main slide) | team | before the live session |
+| 2 | Deliver the live presentation and record it | team | **12-02** |
+| 3 | Upload / link the recording on Canvas; set `site.video_url` in `asl-fluency/configs/default.yaml` and the video link at the top of this README | team | **12-02** |
+| 4 | Peer & self evaluation (each student, individually) | everyone | **12-02** |
+| 5 | Optional: research poster (encouraged, not graded) | team | — |
+
+Closed since the last update:
+
+| Was | Outcome |
+|---|---|
+| Hand-label letter boundaries on the 50 rated clips | Not done; moved to future work. The primary test does not depend on it: all three core features are whole-clip quantities (ρ ≥ 0.998 under boundary jitter). |
+| Draft paper / final paper revisions | Dropped: not a course deliverable. The content lives in the deck, the analysis notebook and the webpage. |
+| Fairness write-up | Done: notebook §6 and deck slide 11. |
+| Rater calibration + rating batch 2 | Not done; moved to future work (deck slide 13). Low agreement (ICC 0.20) remains the binding constraint. |
+| Instructor ratings, `agreement` / `evaluate`, `train` / `score`, GitHub Pages | Done (see above). |
 
 **Project webpage:** built by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) from
 committed data on every push to `main` and live at
@@ -68,8 +77,8 @@ committed data on every push to `main` and live at
 all 3 raters in and ICC(2,k) = 0.20 < 0.6, it shows "ratings complete, low agreement" (no consensus claim).
 See [`asl-fluency/README.md`](asl-fluency/README.md#project-webpage-github-pages).
 
-Out of scope for the deadline (future work in the paper): CTC forced aligner (Roadmap Gap 1
-step 3) and the video-fusion arm (Gap 2).
+Future work, not attempted for the deadline: boundary hand-labels and a CTC forced aligner (Roadmap
+Gap 1), rater calibration and re-rating, and the video-fusion arm (Gap 2).
 
 ```mermaid
 gantt
@@ -80,25 +89,15 @@ gantt
 
     section Done
     Pipeline, features, boundary sensitivity :done, d1, 2026-10-26, 2026-11-14
-    fluent_c ratings (50 clips)              :done, d2, 2026-11-10, 2026-11-15
-    Modelling fix, fairness strata, notebook :done, d3, 2026-11-16, 1d
+    Ratings, all 3 raters (50 clips)         :done, d2, 2026-11-10, 2026-11-18
+    Agreement, evaluate, train, score        :done, d3, 2026-11-18, 2d
+    Notebook, webpage, final deck            :done, d4, 2026-11-18, 2026-11-30
 
-    section Ground truth
-    Open PR feat/pilot-modelling             :done, a1, 2026-11-16, 2d
-    Instructor ratings                       :done, r1, 2026-11-16, 2026-11-18
-    Ratings cutoff (11-17 midnight)          :milestone, crit, m1, 2026-11-18, 0d
-    Boundary labels (50 clips)               :b1, 2026-11-17, 2026-11-20
-
-    section Analysis
-    Agreement + evaluate once (ICC 0.20)     :done, e1, after m1, 1d
-    Train, score, re-run notebook            :done, e2, after e1, 1d
-    Optional rating batch 2                  :opt, after e1, 3d
-
-    section Paper
-    Draft methods, data, pilot               :p1, 2026-11-17, 2026-11-24
-    Results + fairness write-up              :p2, after e2, 2026-11-28
-    Final revisions + figures                :crit, p3, 2026-11-28, 2026-12-02
-    Submission                               :milestone, crit, m2, 2026-12-02, 0d
+    section Delivery
+    Rehearse talk                            :crit, t1, 2026-11-30, 2026-12-02
+    Live presentation + recording (12-02)    :crit, t2, 2026-12-02, 1d
+    Video link, peer & self evaluation       :t3, 2026-12-02, 1d
+    Final deadline                           :milestone, crit, m2, 2026-12-02, 0d
 ```
 
 ## Pipeline (proposal Section 4)
