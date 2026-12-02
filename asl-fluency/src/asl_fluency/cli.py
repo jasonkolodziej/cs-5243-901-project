@@ -822,6 +822,11 @@ def live(
     display: bool = typer.Option(True, "--display/--no-display"),
     save_video: Path | None = typer.Option(None, help="save annotated stream mp4"),
     report: bool = typer.Option(True, help="print full feature report at the end"),
+    mirror: bool = typer.Option(
+        True, "--mirror/--no-mirror",
+        help="mirror the on-screen preview (press M in the window to toggle); "
+             "features and --save-video are never mirrored",
+    ),
 ) -> None:
     """Live fluency monitoring: webcam (default) or a video file as the source.
 
@@ -842,7 +847,7 @@ def live(
         delegate=lm_cfg.get("delegate", "cpu"),
     )
     src: int | str = int(source) if source.isdigit() else source
-    seq = run_live(src, monitor, display=display, save_video=save_video)
+    seq = run_live(src, monitor, display=display, save_video=save_video, mirror=mirror)
     typer.echo(f"captured {seq.n_frames} frames @ {seq.fps:.1f} fps, "
                f"detection rate {seq.detection_rate * 100:.0f}%")
 

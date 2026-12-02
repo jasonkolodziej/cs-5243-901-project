@@ -82,6 +82,8 @@ asl-fluency demo data/raw/fs_sample/mj_bienvenu_4509.mp4 \
 
 # live mode: webcam (default --source 0) or any video file as a stand-in stream
 asl-fluency live                                   # webcam, skeleton + HUD, Q to stop
+                                                   # preview mirrored by default; M toggles,
+                                                   # --no-mirror starts unmirrored
 asl-fluency live --source path/to/clip.mp4 --transcript HELLO --no-display \
   --save-video overlay.mp4                         # headless / file source
 ```

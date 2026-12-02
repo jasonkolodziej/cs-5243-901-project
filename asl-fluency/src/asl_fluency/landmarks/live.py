@@ -10,6 +10,10 @@ file — and maintains:
 With a display available it shows the skeleton overlay plus a HUD; headless
 it can still save an annotated video (used for testing and for the paper's
 qualitative figures). Press Q to stop early when displayed.
+
+The on-screen preview is mirrored by default (like a selfie camera) and M
+toggles it. Mirroring only affects what is shown: landmarks, features and any
+saved video always use the camera's true orientation.
 """
 
 from __future__ import annotations
@@ -117,8 +121,13 @@ def run_live(
     display: bool = True,
     save_video: str | Path | None = None,
     default_fps: float = 30.0,
+    mirror: bool = True,
 ) -> LandmarkSequence:
-    """Drive a monitor from a webcam index, video file, or frame directory."""
+    """Drive a monitor from a webcam index, video file, or frame directory.
+
+    ``mirror`` flips the displayed preview horizontally; press M in the window
+    to toggle it. It never changes the tracked landmarks or the saved video.
+    """
     if isinstance(source, int):
         cap = cv2.VideoCapture(source)
         if not cap.isOpened():
@@ -139,17 +148,23 @@ def run_live(
                 break
             ts = int((time.monotonic() - t0) * 1000)
             annotated, stats = monitor.process_frame(bgr, ts)
-            _draw_hud(annotated, stats)
             if save_video:
+                saved = annotated.copy()
+                _draw_hud(saved, stats)
                 if writer is None:  # lazy init: frame dirs report no width/height
-                    h, w = annotated.shape[:2]
+                    h, w = saved.shape[:2]
                     writer = cv2.VideoWriter(str(save_video),
                                              cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
-                writer.write(annotated)
+                writer.write(saved)
             if display:
-                cv2.imshow("ASL fluency (Q to stop)", annotated)
-                if cv2.waitKey(1) & 0xFF == ord("q"):
+                shown = mirror_frame(annotated, mirror)
+                _draw_hud(shown, stats, mirror=mirror)
+                cv2.imshow("ASL fluency (Q to stop, M to mirror)", shown)
+                key = cv2.waitKey(1) & 0xFF
+                if key in (ord("q"), ord("Q")):
                     break
+                if key in (ord("m"), ord("M")):
+                    mirror = not mirror
     finally:
         cap.release()
         if writer:
@@ -159,7 +174,13 @@ def run_live(
     return monitor.finalize()
 
 
-def _draw_hud(frame: np.ndarray, stats: LiveStats) -> None:
+def mirror_frame(frame: np.ndarray, mirror: bool) -> np.ndarray:
+    """Horizontally flipped copy of ``frame`` when ``mirror`` is set, else a copy."""
+    return cv2.flip(frame, 1) if mirror else frame.copy()
+
+
+def _draw_hud(frame: np.ndarray, stats: LiveStats, mirror: bool | None = None) -> None:
+    # Drawn after mirroring so the text always reads left to right.
     lines = [
         f"wrist speed: {stats.wrist_speed:5.2f} u/s",
         f"detection:   {stats.detection_rate * 100:5.1f}%",
@@ -167,6 +188,8 @@ def _draw_hud(frame: np.ndarray, stats: LiveStats) -> None:
     ]
     if stats.letters_per_second is not None:
         lines.append(f"letters/s:   {stats.letters_per_second:5.2f}")
+    if mirror is not None:
+        lines.append(f"mirror:      {'on' if mirror else 'off'} (M)")
     for i, text in enumerate(lines):
         cv2.putText(frame, text, (10, 24 + i * 22), cv2.FONT_HERSHEY_SIMPLEX,
                     0.6, (255, 255, 255), 2)

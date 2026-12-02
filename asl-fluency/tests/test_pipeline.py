@@ -119,6 +119,64 @@ class TestFrameDirectorySource:
         assert (tmp_path / "ChicagoFSWild-Frames" / "aslized" / "clip_0001").is_dir()
 
 
+class TestLiveMirror:
+    """Preview mirroring: on by default, toggled with M, never touches data."""
+
+    @staticmethod
+    def _run(monkeypatch, tmp_path, keys, **kw):
+        import cv2
+
+        from asl_fluency.landmarks import live
+        from asl_fluency.landmarks.live import LiveStats, run_live
+
+        frame = np.zeros((8, 16, 3), np.uint8)
+        frame[:, :8] = 255  # left half white: a flip is easy to detect
+        n = len(keys)
+
+        class Cap:
+            reads = 0
+            def isOpened(self): return True
+            def get(self, _): return 30.0
+            def read(self):
+                Cap.reads += 1
+                return (Cap.reads <= n), frame.copy()
+            def release(self): pass
+
+        class Monitor:
+            _fps = 30.0
+            def process_frame(self, bgr, ts): return bgr.copy(), LiveStats()
+            def finalize(self): return "seq"
+
+        shown, saved = [], []
+
+        class Writer:
+            def __init__(self, *a): pass
+            def write(self, f): saved.append(f.copy())
+            def release(self): pass
+
+        key_iter = iter(keys)
+        monkeypatch.setattr(live.cv2, "VideoCapture", lambda src: Cap())
+        monkeypatch.setattr(live.cv2, "VideoWriter", Writer)
+        monkeypatch.setattr(live.cv2, "imshow", lambda name, f: shown.append(f.copy()))
+        monkeypatch.setattr(live.cv2, "waitKey", lambda ms: next(key_iter))
+        monkeypatch.setattr(live.cv2, "destroyAllWindows", lambda: None)
+        monkeypatch.setattr(live, "_draw_hud", lambda f, s, mirror=None: None)
+        assert cv2.flip(frame, 1)[0, -1, 0] == 255
+        run_live(0, Monitor(), display=True, save_video=tmp_path / "o.mp4", **kw)
+        return shown, saved
+
+    def test_mirrored_by_default_and_m_toggles(self, monkeypatch, tmp_path):
+        shown, saved = self._run(monkeypatch, tmp_path, [0, ord("m"), 0, ord("M")])
+        # white half on the right == mirrored
+        assert [int(f[0, -1, 0]) for f in shown] == [255, 255, 0, 0]
+        # saved video stays in true orientation regardless of the toggle
+        assert all(int(f[0, 0, 0]) == 255 for f in saved)
+
+    def test_no_mirror_starts_unflipped(self, monkeypatch, tmp_path):
+        shown, _ = self._run(monkeypatch, tmp_path, [0, 0], mirror=False)
+        assert all(int(f[0, 0, 0]) == 255 for f in shown)
+
+
 class TestSegmentation:
     def test_uniform_covers_letters(self):
         seq = make_seq()
