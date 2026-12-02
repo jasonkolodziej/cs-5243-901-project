@@ -57,6 +57,16 @@ Linux/WSL environment or any host where MediaPipe can initialize its native grap
 correctly. If the command crashes immediately on macOS, the fix is to run the project on a
 supported MediaPipe runtime rather than changing the dataset or CLI arguments.
 
+#### If the camera doesn’t work
+
+“Cannot open source: 0”, or it ends at once with “captured 0 frames”: macOS has blocked camera access for your terminal app.
+> Allow it in System Settings → Privacy & Security → Camera (for Terminal, iTerm or VS Code, whichever you use), quit and reopen that app, and run the command again.
+It may show your iPhone camera instead of the Mac’s: that is Continuity Camera taking index 0. Try the next index:
+
+```bash
+uv run asl-fluency live --source 1
+```
+
 ## Try it on real video
 
 Place any fingerspelling video (or a clip extracted from ChicagoFSWild) under
