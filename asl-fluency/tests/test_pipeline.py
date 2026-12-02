@@ -1109,3 +1109,9 @@ class TestProjectSite:
             assert "<strong>Supported:" not in page
         assert "(coming soon)" in page  # empty links render disabled, not broken
         json.loads((tmp_path / "results.json").read_text())  # written with allow_nan=False
+        assert "class=affiliation" not in page  # omitted when not configured
+        page = render_site(res, tmp_path / "aff", {
+            "title": "T", "tagline": "t", "course": "C", "authors": ["A"],
+            "repo_url": "https://x", "affiliation": "The University of Texas at San Antonio",
+        }).read_text()
+        assert "<div class=affiliation>The University of Texas at San Antonio</div>" in page

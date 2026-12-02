@@ -221,7 +221,7 @@ font:16px/1.6 Arial,Helvetica,sans-serif}main{max-width:960px;margin:auto;paddin
 header.hero{background:var(--dark);color:var(--bg);padding:64px 24px 48px}
 header.hero>div{max-width:960px;margin:auto}.kicker{letter-spacing:.15em;font-size:12px;
 font-weight:700;text-transform:uppercase;color:#C9D4C4}h1{font-size:40px;line-height:1.15;margin:12px 0}
-.authors{color:#DCE3DC}.links a{display:inline-block;margin:16px 12px 0 0;padding:8px 16px;
+.authors{color:#DCE3DC}.affiliation{color:#C9D4C4;font-size:14px;margin-top:4px}.links a{display:inline-block;margin:16px 12px 0 0;padding:8px 16px;
 border:1px solid var(--gold);color:var(--gold);text-decoration:none;border-radius:4px}
 .links a.off{opacity:.45;pointer-events:none}h2{color:var(--accent);font-size:13px;letter-spacing:.15em;
 text-transform:uppercase;border-bottom:1px solid var(--rule);padding-bottom:6px;margin-top:48px}
@@ -416,12 +416,16 @@ each rater alone, signer-disjoint CV. Pre-registered fallback when raters disagr
             'url(hero.jpg);background-size:cover;background-position:center"'
             if meta.get("hero_image") else "")
 
+    affiliation = (f"<div class=affiliation>{e(meta['affiliation'])}</div>"
+                   if meta.get("affiliation") else "")
+
     return f"""<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>{e(meta['title'])}</title><meta name=description content="{e(meta['tagline'])}">
 <style>{CSS}</style></head><body>
 <header class=hero{hero}><div><div class=kicker>{e(meta['course'])} · Final Project</div>
 <h1>{e(meta['title'])}</h1><div class=authors>{e(' · '.join(meta['authors']))}</div>
+{affiliation}
 <div class=links>{links}</div></div></header><main>
 <div class="banner {mode}">{banner}</div>
 

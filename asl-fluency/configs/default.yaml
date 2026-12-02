@@ -71,6 +71,7 @@ site:
   tagline: Scoring how well, not what, is fingerspelled — from hand-landmark kinematics.
   course: CS 5243-901
   authors: [Maya Steele, Jason Kolodziej, Oghenefejiro Fogeh]
+  affiliation: The University of Texas at San Antonio
   repo_url: https://github.com/jasonkolodziej/cs-5243-901-project
   notebook_url: https://github.com/jasonkolodziej/cs-5243-901-project/blob/main/asl-fluency/notebooks/01_pilot_modelling_and_fairness.ipynb
   slides_url: "https://github.com/jasonkolodziej/cs-5243-901-project/raw/refs/heads/main/ASL-Final-Presentation.pptx"
