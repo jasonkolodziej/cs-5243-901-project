@@ -273,7 +273,7 @@ def _figures(results: dict, out: Path) -> dict[str, str]:
         ax.barh(names, rho, xerr=[lo, hi], color=colors, ecolor="#27231F", capsize=3)
         ax.axvline(0, color="#27231F", lw=0.8)
         ax.invert_yaxis()
-        ax.set_xlabel("Out-of-fold Spearman ρ with human ratings (95% bootstrap CI)")
+        ax.set_xlabel("Out-of-fold Spearman &#rho; with human ratings (95% bootstrap CI)")
         fig.tight_layout()
         fig.savefig(out / "ablation.svg", transparent=True)
         plt.close(fig)
@@ -297,7 +297,7 @@ def _f(v, fmt="{:.2f}", signed=False) -> str:
     if v is None:
         return "—"
     s = fmt.format(v)
-    return ("+" + s) if signed and v > 0 else s.replace("-", "−")
+    return ("+" + s) if signed and v > 0 else s.replace("-", "-")
 
 
 def _p(v) -> str:
@@ -330,13 +330,13 @@ def _html(r: dict, meta: dict, figs: dict) -> str:
     if h is None:
         verdict = "Not enough rated clips yet to run the hypothesis test."
     else:
-        stats_txt = (f"Δρ = {_f(h['delta'], signed=True)}, 95% CI [{_f(h['ci'][0], signed=True)}, "
+        stats_txt = (f"&Delta;&rho; = {_f(h['delta'], signed=True)}, 95% CI [{_f(h['ci'][0], signed=True)}, "
                      f"{_f(h['ci'][1], signed=True)}], one-sided p = {_p(h['p'])}")
         if mode == "low_agreement":
             sig = "significant" if h.get("significant") else "not significant"
             verdict = ("<strong>No consensus verdict (pre-registered):</strong> raters disagree "
                        f"(ICC(2,k) = {_f(icc)} &lt; {r['icc_threshold']}), so the consensus test "
-                       f"is reported as exploratory only — {stats_txt}, {sig} at α = .05. "
+                       f"is reported as exploratory only — {stats_txt}, {sig} at &alpha; = .05. "
                        "See per-rater results below.")
         elif h["supported"]:
             verdict = ("<strong>Supported:</strong> the kinematic model outperforms the speed-only "
@@ -344,7 +344,7 @@ def _html(r: dict, meta: dict, figs: dict) -> str:
         elif h["delta"] is not None and h["delta"] > 0:
             verdict = ("<strong>Directionally consistent, not yet significant:</strong> the "
                        f"kinematic model beats the speed-only baseline in the predicted direction "
-                       f"({stats_txt}), but not at α = .05.")
+                       f"({stats_txt}), but not at &alpha; = .05.")
         else:
             verdict = ("<strong>Not supported:</strong> the kinematic model does not outperform "
                        f"the speed-only baseline ({stats_txt}).")
@@ -353,7 +353,7 @@ def _html(r: dict, meta: dict, figs: dict) -> str:
         f"<tr><td>{e(x['rater_id'])}</td><td class=num>{x['rated']} / {x['assigned']}</td></tr>"
         for x in r["raters"]
     )
-    agree_txt = (f"Fleiss' κ = {_f(ag.get('fleiss_kappa'))}, ICC(2,k) = {_f(icc)}"
+    agree_txt = (f"Fleiss' &kappa; = {_f(ag.get('fleiss_kappa'))}, ICC(2,k) = {_f(icc)}"
                  if ag else "Agreement needs ≥ 2 raters — pending.")
 
     abl_rows = ""
@@ -387,8 +387,8 @@ def _html(r: dict, meta: dict, figs: dict) -> str:
     )
     per_rater_html = "" if not per_rater_rows else f"""
 <h2>Results — per rater</h2>
-<table><tr><th>Rater</th><th>Mean rating</th><th>Speed-only ρ</th>
-<th>Primary model ρ [95% CI]</th><th>Δρ vs. speed-only (p)</th></tr>{per_rater_rows}</table>
+<table><tr><th>Rater</th><th>Mean rating</th><th>Speed-only &#rho;</th>
+<th>Primary model &#rho; [95% CI]</th><th>&Delta;&rho; vs. speed-only (p)</th></tr>{per_rater_rows}</table>
 <p class=muted>Primary model (ridge-CV, core features) and speed-only baseline evaluated against
 each rater alone, signer-disjoint CV. Pre-registered fallback when raters disagree.</p>"""
     bnd_rows = "".join(
@@ -423,8 +423,8 @@ each rater alone, signer-disjoint CV. Pre-registered fallback when raters disagr
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>{e(meta['title'])}</title><meta name=description content="{e(meta['tagline'])}">
 <style>{CSS}</style></head><body>
-<header class=hero{hero}><div><div class=kicker>{e(meta['course'])} · Final Project</div>
-<h1>{e(meta['title'])}</h1><div class=authors>{e(' · '.join(meta['authors']))}</div>
+<header class=hero{hero}><div><div class=kicker>{e(meta['course'])} // Final Project</div>
+<h1>{e(meta['title'])}</h1><div class=authors>{e(' // '.join(meta['authors']))}</div>
 {affiliation}
 <div class=links>{links}</div></div></header><main>
 <div class="banner {mode}">{banner}</div>
@@ -433,7 +433,7 @@ each rater alone, signer-disjoint CV. Pre-registered fallback when raters disagr
 <p>ASL fingerspelling fluency — speed, smoothness and consistency of letter transitions — is
 judged by eye today. We score <em>how well</em>, not <em>what</em>, someone fingerspells: MediaPipe
 hand landmarks → letter segmentation → kinematic fluency features → small, pre-registered models
-evaluated against human 1–5 ratings with signer-disjoint cross-validation, on {r['n_feature_clips']:,}
+evaluated against human 1-5 ratings with signer-disjoint cross-validation, on {r['n_feature_clips']:,}
 in-the-wild ChicagoFSWild clips. Hypothesis: kinematics predict human-perceived fluency better than
 signing speed alone.</p>
 <p><strong>Result ({scope}, n = {r['n_rated_clips']} clips, {r['n_signers']} signers):</strong> {verdict}</p>
@@ -455,34 +455,34 @@ rate, transition smoothness, pause patterns — predict human-perceived fingersp
 <li><strong>Models</strong> — mean and speed-only baselines; ridge with nested-CV shrinkage and an
 ordinal (proportional-odds) model on the core set; legacy 18-feature ridge / gradient boosting.</li>
 <li><strong>Evaluation</strong> — signer-disjoint CV, Spearman / MAE with bootstrap CIs, paired-bootstrap
-Δρ vs. the speed-only baseline, inter-rater agreement, stratified fairness metrics.</li>
+&Delta;&rho; vs. the speed-only baseline, inter-rater agreement, stratified fairness metrics.</li>
 </ol>
 
 <h2>Data &amp; ground truth</h2>
 <div class=grid><div>
-<p>{r['n_rated_clips']} stratified clips from {r['n_signers']} signers, rated 1–5 for fluency in a
+<p>{r['n_rated_clips']} stratified clips from {r['n_signers']} signers, rated 1-5 for fluency in a
 browser UI. Mean rating {_f(r['rating_mean'])} (SD {_f(r['rating_sd'])}).</p>
 <table><tr><th>Rater</th><th>Clips rated</th></tr>{rater_rows}</table>
 <p class=muted>{agree_txt}</p></div><div>{ratings_fig}</div></div>
 
 <h2>Results — ablation ({scope})</h2>
-<table><tr><th>Model</th><th>Features</th><th>Spearman ρ [95% CI]</th><th>MAE</th>
-<th>Δρ vs. speed-only (p)</th></tr>{abl_rows}</table>
+<table><tr><th>Model</th><th>Features</th><th>Spearman &#rho; [95% CI]</th><th>MAE</th>
+<th>&Delta;&rho; vs. speed-only (p)</th></tr>{abl_rows}</table>
 {ablation_fig}
-<p class=muted>Out-of-fold predictions, signer-disjoint CV. Δρ: paired bootstrap of
-Spearman(model) − Spearman(speed-only) on the same clips, one-sided. MAE in red is worse than
+<p class=muted>Out-of-fold predictions, signer-disjoint CV. &Delta;&rho;: paired bootstrap of
+Spearman(model) - Spearman(speed-only) on the same clips, one-sided. MAE in red is worse than
 predicting the mean. The primary arm was fixed before ratings were collected.</p>
 
 {per_rater_html}
 
 <h2>Fairness (skin tone &amp; lighting)</h2>
 <table><tr><th>Stratum</th><th>Clips</th><th>Hand detection</th><th>Mean rating</th>
-<th>Model bias (pred − true)</th></tr>{fair_rows}</table>
+<th>Model bias (pred - true)</th></tr>{fair_rows}</table>
 <p class=muted>Skin-tone proxy: Individual Typology Angle of palm pixels located by the landmarks;
 lighting: frame-brightness tertiles. A proxy confounded with capture conditions, not a demographic label.</p>
 
 <h2>Robustness to letter-boundary error</h2>
-<table><tr><th>Feature</th><th>Min ρ under ±2/4/6-frame jitter</th></tr>{bnd_rows}</table>
+<table><tr><th>Feature</th><th>Min &#rho; under ±2/4/6-frame jitter</th></tr>{bnd_rows}</table>
 
 <h2>Limitations &amp; future work</h2>
 <ul><li>Small, restricted-range rated set (mostly fluent signers) caps power and correlation.</li>
