@@ -763,6 +763,8 @@ def site(
         bootstrap_iters=cfg["evaluation"].get("bootstrap_iters", 1000),
     )
     meta = dict(cfg.get("site", {}))
+    if meta.get("hero_image"):
+        meta["hero_image"] = str(_project_path(meta["hero_image"], cfg))
     meta["commit"] = os.environ.get("GITHUB_SHA", "")
     index = render_site(results, out, meta)
     typer.echo(f"framing: {results['framing']} | {results['n_rated_clips']} rated clips "

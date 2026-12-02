@@ -17,6 +17,7 @@ from __future__ import annotations
 import html
 import json
 import math
+import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -243,6 +244,8 @@ def render_site(results: dict, out_dir: str | Path, meta: dict) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(json.dumps(results, indent=2, allow_nan=False))
     figs = _figures(results, out)
+    if meta.get("hero_image"):
+        shutil.copyfile(meta["hero_image"], out / "hero.jpg")
     (out / "index.html").write_text(_html(results, meta, figs))
     (out / ".nojekyll").write_text("")
     return out / "index.html"
@@ -409,11 +412,15 @@ each rater alone, signer-disjoint CV. Pre-registered fallback when raters disagr
     ablation_fig = (f"<img src='{figs['ablation']}' alt='Ablation: Spearman by model'>"
                     if "ablation" in figs else "")
 
+    hero = (' style="background-image:linear-gradient(rgba(34,64,58,.80),rgba(34,64,58,.80)),'
+            'url(hero.jpg);background-size:cover;background-position:center"'
+            if meta.get("hero_image") else "")
+
     return f"""<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>{e(meta['title'])}</title><meta name=description content="{e(meta['tagline'])}">
 <style>{CSS}</style></head><body>
-<header class=hero><div><div class=kicker>{e(meta['course'])} · Final Project</div>
+<header class=hero{hero}><div><div class=kicker>{e(meta['course'])} · Final Project</div>
 <h1>{e(meta['title'])}</h1><div class=authors>{e(' · '.join(meta['authors']))}</div>
 <div class=links>{links}</div></div></header><main>
 <div class="banner {mode}">{banner}</div>
